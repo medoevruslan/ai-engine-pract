@@ -1,24 +1,30 @@
 # Development Rules
 
-These rules apply to all code inside the `bot/` directory. Extend and refine this file as the application evolves.
+These rules apply to all code and documentation inside the `bot/` directory. Extend and refine this file as the application evolves.
 
 ## Project Structure
 
 ```text
 bot/
-├── adapters/
-├── application/
-│   └── use-cases/
-├── presentation/
-├── index.mjs
+├── src/
+│   ├── adapters/
+│   ├── application/
+│   │   └── use-cases/
+│   ├── presentation/
+│   └── index.mjs
+├── docs/
+│   └── diagrams/
+├── package.json
 └── AGENTS.md
 ```
 
-### `adapters`
+Application source code belongs under `src/`. Documentation and architecture diagrams belong under `docs/`.
+
+### `src/adapters`
 
 Contains adapters for external services and APIs. For example, `telegram-bot-api.mjs` is responsible for Telegram Bot API calls.
 
-### `application`
+### `src/application`
 
 Contains the application's application logic.
 
@@ -32,15 +38,29 @@ export const someUseCase = {
 };
 ```
 
-### `presentation`
+Application use cases return statuses and data. They do not format Telegram text and do not send messages through Telegram adapters.
+
+### `src/presentation`
 
 Contains the HTTP layer and Hono routes.
 
 - `http-app.mjs` creates the main Hono application instance.
 - Routers for specific integrations are kept in separate files.
 - Telegram webhook routes are defined in `telegram-webhook-router.mjs`.
+- Telegram response texts and formatting are kept in `telegram/messages.mjs`.
 
-### `index.mjs`
+The presentation layer sends the final message through `telegram-bot-api.mjs` after receiving an application result.
+
+### `docs/diagrams`
+
+Contains PlantUML architecture diagrams. C4 diagrams use the following naming:
+
+- `c4-container.puml` — C4 level 2, container diagram;
+- `c4-component.puml` — C4 level 3, component diagram.
+
+Use `!pragma layout smetana` so the diagrams do not require a local Graphviz installation.
+
+### `src/index.mjs`
 
 Is the application entry point. It contains:
 
@@ -49,7 +69,7 @@ Is the application entry point. It contains:
 - external webhook setup;
 - wiring of the ready-to-use HTTP application.
 
-Do not put routing or application logic in `index.mjs`.
+Do not put routing or application logic in `src/index.mjs`.
 
 ## Hono and Routing
 
@@ -67,6 +87,19 @@ httpApp.route("/telegram", telegramWebhookRouter);
 
 Use a single `notFound` handler for unknown routes and return HTTP status `404`.
 
+The current Telegram route composition is:
+
+```text
+httpApp.route("/telegram", telegramWebhookRouter)
+telegramWebhookRouter.post("/webhook", ...)
+```
+
+Therefore, the complete webhook endpoint is:
+
+```text
+POST /telegram/webhook
+```
+
 ## Dependencies
 
 Do not use dependency injection. Import dependencies directly from their respective modules.
@@ -76,10 +109,28 @@ Do not use dependency injection. Import dependencies directly from their respect
 The Telegram webhook is exposed at:
 
 ```text
-{WEBHOOK_URL}/telegram
+{WEBHOOK_URL}/telegram/webhook
 ```
 
 The webhook handler accepts a Telegram update, passes it to the relevant use case, and returns a JSON response with `ok: true`.
+
+## Configuration and Secrets
+
+- Runtime configuration is loaded from `src/index.mjs` using Node's `--env-file=.env.local` option.
+- Keep local secrets in `.env.local`.
+- Never commit Telegram tokens or other secrets.
+- Do not print tokens in logs or documentation.
+
+## Commands
+
+Run these commands from the `bot/` directory:
+
+```bash
+pnpm start
+pnpm dev:watch
+```
+
+The application entry point is `src/index.mjs`.
 
 ## Updating the Rules
 
