@@ -1,0 +1,48 @@
+@startuml uc-convert-currency
+title Конвертация суммы между валютами
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as bot
+
+note over user, bot
+    Пользователь указывает положительную сумму,
+    исходную и целевую валюты.
+    Регистр валют и лишние пробелы не влияют на результат.
+end note
+
+== Запрос конвертации ==
+
+user -> telegram : Отправляет /convert 100 USD EUR
+telegram -> bot : Передаёт сообщение
+activate bot
+
+alt Валюты различаются
+    bot --> telegram : "💱 100 USD = 89.318 EUR\nКурс на 2026-11-10: 1 USD = 0.89318 EUR"
+    telegram --> user : Показывает сумму, дату курса и курс обмена
+else Исходная и целевая валюты совпадают
+    bot --> telegram : Результат с курсом 1
+    telegram --> user : Показывает исходную сумму без изменения
+else Неверный формат или не хватает параметров
+    bot --> telegram : "🤔 Не понял запрос.\nФормат: /convert <сумма> <из валюты> <в валюту>\nНапример: /convert 100 USD EUR"
+    telegram --> user : Показывает подсказку формата
+else Неизвестная валюта
+    bot --> telegram : "❌ Не знаю такую валюту (XXX).\nФормат: /convert <сумма> <из валюты> <в валюту>\nНапример: /convert 100 USD EUR"
+    telegram --> user : Показывает понятное сообщение об ошибке
+else Сервис курсов недоступен
+    bot --> telegram : "⚠️ Сервис курсов сейчас недоступен, попробуй позже."
+    telegram --> user : Показывает сообщение о временной недоступности
+end
+
+deactivate bot
+
+note right of bot
+    Допускается дробная сумма через точку или запятую:
+    /convert 12,5 EUR RUB
+
+    В группах команда с именем бота
+    обрабатывается так же:
+    /convert@MyBot 12,5 EUR RUB
+end note
+
+@enduml

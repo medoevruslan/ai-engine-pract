@@ -1,0 +1,37 @@
+@startuml c4-currency-component
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Currency Exchange — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests a conversion between currencies")
+System_Ext(telegram, "Telegram", "Message delivery platform")
+System_Ext(frankfurter, "Frankfurter", "Provides exchange rates")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Component(webhookRouter, "Telegram Webhook Router", "Hono presentation component", "Receives the user's Telegram message and returns the bot response")
+  Component(commandRouter, "Command Router", "Application component", "Recognizes /convert and extracts the amount and two currency codes")
+  Component(currencyUseCase, "Currency Conversion Use Case", "Application component", "Validates the conversion request, handles the rate result, and selects the user-facing outcome")
+  Component(frankfurterClient, "Frankfurter Client", "Adapter component", "Requests the exchange rate from Frankfurter")
+  Component(currencyResponseFormatter, "Currency Response Formatter", "Application component", "Formats the converted amount, rate, date, and user-facing error messages")
+}
+
+Rel(user, telegram, "Sends /convert <amount> <from> <to>")
+Rel(telegram, webhookRouter, "Delivers the message")
+Rel(webhookRouter, commandRouter, "Passes the message")
+Rel(commandRouter, currencyUseCase, "Executes the conversion scenario")
+Rel(currencyUseCase, frankfurterClient, "Requests the exchange rate")
+Rel(frankfurterClient, frankfurter, "Requests the rate for two currencies")
+Rel(frankfurter, frankfurterClient, "Returns the rate or an error")
+Rel(currencyUseCase, currencyResponseFormatter, "Formats a successful result")
+Rel(currencyResponseFormatter, webhookRouter, "Returns the formatted response")
+Rel(currencyUseCase, webhookRouter, "Returns validation or availability error")
+Rel(webhookRouter, telegram, "Sends the bot response")
+Rel(telegram, user, "Displays the response")
+
+SHOW_LEGEND()
+
+@enduml

@@ -1,0 +1,27 @@
+@startuml c4-currency-container
+
+!include <C4/C4_Container>
+!pragma layout smetana
+
+title Telegram Bot — Currency Exchange — C4 Level 2 Container Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests a conversion between currencies")
+System_Ext(telegram, "Telegram", "Message delivery platform")
+System_Ext(frankfurter, "Frankfurter", "Provides exchange rates")
+
+System_Boundary(botSystem, "Telegram Bot") {
+  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives Telegram commands, routes them, and returns user-facing responses")
+}
+
+Rel(user, telegram, "Sends /convert <amount> <from> <to>")
+Rel(telegram, botApplication, "Delivers the command")
+Rel(botApplication, frankfurter, "Requests the exchange rate")
+Rel(frankfurter, botApplication, "Returns the rate or an error")
+Rel(botApplication, telegram, "Sends conversion, validation, or availability response")
+Rel(telegram, user, "Displays the response")
+
+SHOW_LEGEND()
+
+@enduml

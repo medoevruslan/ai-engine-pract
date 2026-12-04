@@ -1,0 +1,27 @@
+@startuml c4-weather-container
+
+!include <C4/C4_Container>
+!pragma layout smetana
+
+title Telegram Bot — Weather — C4 Level 2 Container Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests current weather for a city")
+System_Ext(telegram, "Telegram", "Message delivery platform")
+System_Ext(weatherApi, "WeatherAPI.com", "Provides current weather data")
+
+System_Boundary(botSystem, "Telegram Bot") {
+  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives Telegram commands, routes them, and returns user-facing responses")
+}
+
+Rel(user, telegram, "Sends /weather <city>")
+Rel(telegram, botApplication, "Delivers the command")
+Rel(botApplication, weatherApi, "Requests current weather for the city")
+Rel(weatherApi, botApplication, "Returns weather data or an error")
+Rel(botApplication, telegram, "Sends weather, validation, or availability response")
+Rel(telegram, user, "Displays the response")
+
+SHOW_LEGEND()
+
+@enduml
