@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { commandRouter } from "../application/command-router.mjs";
-import { telegramBotApi } from "../adapters/telegram-bot-api.mjs";
+import { telegramApiClient } from "../adapters/telegram-api-client.mjs";
 import { renderTelegramMessage } from "./telegram/messages.mjs";
 
 export const telegramWebhookRouter = new Hono();
@@ -22,7 +22,7 @@ telegramWebhookRouter.post("/webhook", async (c) => {
     const message = renderTelegramMessage(result);
 
     if (message !== null) {
-      await telegramBotApi.message(update.message.chat.id, message);
+      await telegramApiClient.message(update.message.chat.id, message);
     }
   } catch (error) {
     console.error("Failed to process Telegram update:", error.message);

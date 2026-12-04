@@ -15,7 +15,7 @@ Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
   Component(httpApp, "HTTP App", "Hono\npresentation/http-app.mjs", "Creates the Hono application, mounts routes, and handles unknown routes with HTTP 404")
   Component(webhookRouter, "Telegram Webhook Router", "Hono router\npresentation/telegram-webhook-router.mjs", "Handles POST /telegram/webhook and parses Telegram updates")
   Component(echoUseCase, "Echo Message Use Case", "application/use-cases/echo-message-use-case.mjs", "Extracts chat ID and text, prefixes the text, and requests an echo reply")
-  Component(telegramAdapter, "Telegram Bot API Adapter", "adapters/telegram-bot-api.mjs", "Calls Telegram Bot API methods such as setWebhook, sendMessage, and getUpdates")
+  Component(telegramAdapter, "Telegram API Client", "adapters/telegram-api-client.mjs", "Calls Telegram Bot API methods such as setWebhook, sendMessage, and getUpdates")
 }
 
 Rel(user, telegram, "Sends a message")

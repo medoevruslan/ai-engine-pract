@@ -1,5 +1,5 @@
 import { serve } from "@hono/node-server";
-import { telegramBotApi } from "./adapters/telegram-bot-api.mjs";
+import { telegramBotApi } from "./adapters/telegram-api-client.mjs";
 import { httpApp } from "./presentation/http-app.mjs";
 
 const port = Number(process.env.PORT ?? 3002);

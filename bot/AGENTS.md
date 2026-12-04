@@ -22,7 +22,9 @@ Application source code belongs under `src/`. Documentation and architecture dia
 
 ### `src/adapters`
 
-Contains adapters for external services and APIs. For example, `telegram-bot-api.mjs`, `frankfurter-api.mjs`, and `weather-api.mjs` are responsible for Telegram, currency-rate, and weather API calls.
+Contains adapters for external services and APIs. For example, `telegram-api-client.mjs`, `frankfurter-api.mjs`, and `weather-api.mjs` are responsible for Telegram, currency-rate, and weather API calls.
+
+Earthquake integrations are split into `geocoder-api.mjs` for resolving a concrete location and `usgs-earthquake-api.mjs` for retrieving and normalizing recent USGS events. External API response shapes must not leak into the application or presentation layers.
 
 ### `src/application`
 
@@ -42,6 +44,8 @@ Application use cases return statuses and data. They do not format Telegram text
 
 Command-specific use cases are stored in `src/application/use-cases/` and are selected by `src/application/command-router.mjs`.
 
+The earthquake flow uses `earthquakes-use-case.mjs` and `earthquake-search-area.mjs`. Supported continents are resolved locally; other queries are geocoded and searched within a 100 km radius. The use case returns statuses such as `earthquakes_found`, `earthquakes_empty`, `earthquakes_location_not_found`, and `earthquakes_service_unavailable`.
+
 ### `src/presentation`
 
 Contains the HTTP layer and Hono routes.
@@ -49,9 +53,9 @@ Contains the HTTP layer and Hono routes.
 - `http-app.mjs` creates the main Hono application instance.
 - Routers for specific integrations are kept in separate files.
 - Telegram webhook routes are defined in `telegram-webhook-router.mjs`.
-- Telegram response texts and formatting are kept in `telegram/messages.mjs`.
+- Telegram response texts and formatting are kept in `telegram/messages.mjs` and feature-specific message modules such as `telegram/earthquake-messages.mjs`.
 
-The presentation layer sends the final message through `telegram-bot-api.mjs` after receiving an application result.
+The presentation layer sends the final message through `telegram-api-client.mjs` after receiving an application result.
 
 ### `docs/diagrams`
 

@@ -1,4 +1,4 @@
-export const telegramBotApi = {
+export const telegramApiClient = {
   token: process.env.TELEGRAM_TOKEN,
   get baseApi() {
     return `https://api.telegram.org/bot${this.token}`;
