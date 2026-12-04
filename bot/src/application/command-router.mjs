@@ -1,6 +1,7 @@
 import { convertCurrencyUseCase } from "./use-cases/convert-currency-use-case.mjs";
 import { defaultMessageUseCase } from "./use-cases/default-message-use-case.mjs";
 import { startUseCase } from "./use-cases/start-use-case.mjs";
+import { weatherUseCase } from "./use-cases/weather-use-case.mjs";
 
 export const commandRouter = {
   async execute(update) {
@@ -16,6 +17,10 @@ export const commandRouter = {
 
     if (convertCurrencyUseCase.canHandle(text)) {
       return convertCurrencyUseCase.execute(update);
+    }
+
+    if (weatherUseCase.canHandle(text)) {
+      return weatherUseCase.execute(update);
     }
 
     return defaultMessageUseCase.execute(update);
