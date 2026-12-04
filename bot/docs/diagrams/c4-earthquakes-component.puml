@@ -1,0 +1,43 @@
+@startuml c4-earthquakes-component
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Earthquakes — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests recent earthquakes for a continent or location")
+System_Ext(telegram, "Telegram", "Message delivery platform")
+System_Ext(usgs, "USGS Earthquake Catalog API", "Provides earthquake event data")
+System_Ext(geocoder, "Geocoder", "Resolves a city, country, or region name to coordinates")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Component(webhookRouter, "Telegram Webhook Router", "Hono presentation component", "Receives the Telegram update and sends the rendered response")
+  Component(commandRouter, "Command Router", "Application component", "Recognizes /earthquakes and forwards the request to the earthquake use case")
+  Component(earthquakesUseCase, "Earthquakes Use Case", "Application component", "Validates the request, selects the search scope, and returns earthquake statuses and normalized data")
+  Component(searchAreaResolver, "Search Area Resolver", "Application component", "Matches supported continents to bounding boxes or resolves a concrete location to coordinates")
+  Component(geocoderClient, "Geocoder Client", "Adapter component", "Requests coordinates for a city, country, or region name")
+  Component(usgsClient, "USGS Earthquake Client", "Adapter component", "Queries GeoJSON earthquake events for the last seven days")
+  Component(earthquakeMessages, "Earthquake Messages", "Telegram presentation component", "Formats event place, magnitude, UTC date, empty results, and error responses")
+}
+
+Rel(user, telegram, "Sends /earthquakes <place>")
+Rel(telegram, webhookRouter, "Delivers the message")
+Rel(webhookRouter, commandRouter, "Passes the Telegram update")
+Rel(commandRouter, earthquakesUseCase, "Executes the earthquake search")
+Rel(earthquakesUseCase, searchAreaResolver, "Resolves continent or location")
+Rel(searchAreaResolver, geocoderClient, "Resolves a concrete location")
+Rel(geocoderClient, geocoder, "Requests coordinates")
+Rel(geocoder, geocoderClient, "Returns coordinates or not-found")
+Rel(earthquakesUseCase, usgsClient, "Requests recent events for the search area")
+Rel(usgsClient, usgs, "Queries GeoJSON with time and area filters")
+Rel(usgs, usgsClient, "Returns earthquake events or an error")
+Rel(earthquakesUseCase, earthquakeMessages, "Returns normalized result status and data")
+Rel(earthquakeMessages, webhookRouter, "Returns the Telegram text")
+Rel(webhookRouter, telegram, "Sends the response")
+Rel(telegram, user, "Displays the response")
+
+SHOW_LEGEND()
+
+@enduml
