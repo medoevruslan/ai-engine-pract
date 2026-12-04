@@ -25,6 +25,7 @@ coverage/
 # Runtime files
 *.pid
 *.pid.lock
+plantuml-*.jar
 
 # Caches
 .cache/
