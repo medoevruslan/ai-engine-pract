@@ -22,7 +22,7 @@ Application source code belongs under `src/`. Documentation and architecture dia
 
 ### `src/adapters`
 
-Contains adapters for external services and APIs. For example, `telegram-bot-api.mjs` is responsible for Telegram Bot API calls.
+Contains adapters for external services and APIs. For example, `telegram-bot-api.mjs`, `frankfurter-api.mjs`, and `weather-api.mjs` are responsible for Telegram, currency-rate, and weather API calls.
 
 ### `src/application`
 
@@ -39,6 +39,8 @@ export const someUseCase = {
 ```
 
 Application use cases return statuses and data. They do not format Telegram text and do not send messages through Telegram adapters.
+
+Command-specific use cases are stored in `src/application/use-cases/` and are selected by `src/application/command-router.mjs`.
 
 ### `src/presentation`
 
