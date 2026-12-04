@@ -1,6 +1,8 @@
 export const telegramBotApi = {
   token: process.env.TELEGRAM_TOKEN,
-  baseApi: `https://api.telegram.org/bot${this.token}`,
+  get baseApi() {
+    return `https://api.telegram.org/bot${this.token}`;
+  },
 
   async getUpdates({ offset, limit, timeout, allowedUpdates } = {}) {
     const token = this.token;
@@ -19,7 +21,7 @@ export const telegramBotApi = {
 
     const query = params.toString();
     const response = await fetch(
-      `${baseApi}/getUpdates${query ? `?${query}` : ""}`,
+      `${this.baseApi}/getUpdates${query ? `?${query}` : ""}`,
     );
     const result = await response.json();
 
@@ -46,7 +48,7 @@ export const telegramBotApi = {
       throw new TypeError("message must be a string");
     }
 
-    const response = await fetch(`${baseApi}/sendMessage`, {
+    const response = await fetch(`${this.baseApi}/sendMessage`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: message }),
@@ -74,7 +76,11 @@ export const telegramBotApi = {
       throw new Error("Webhook URL is required");
     }
 
-    const response = await fetch(`${baseApi}/setWebhook`, {
+    if (!secretToken) {
+      throw new Error("TELEGRAM_WEBHOOK_SECRET is not configured");
+    }
+
+    const response = await fetch(`${this.baseApi}/setWebhook`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
