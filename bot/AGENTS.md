@@ -42,7 +42,9 @@ export const someUseCase = {
 
 Application use cases return statuses and data. They do not format Telegram text and do not send messages through Telegram adapters.
 
-Command-specific use cases are stored in `src/application/use-cases/` and are selected by `src/application/command-router.mjs`.
+Command-specific use cases are stored in `src/application/use-cases/`. Telegram command parsing and routing are kept in `src/presentation/telegram/command-router.mjs`.
+
+Presentation adapters must translate external payloads into application input contracts before invoking a use case. Application use cases must not receive Telegram updates, inspect `message`, `chat`, or `from`, or parse Telegram command text. For example, currency conversion receives `{ amount, from, to }`, weather receives `{ city }`, and earthquake search receives `{ query }`.
 
 The earthquake flow uses `earthquakes-use-case.mjs` and `earthquake-search-area.mjs`. Supported continents are resolved locally; other queries are geocoded and searched within a 100 km radius. The use case returns statuses such as `earthquakes_found`, `earthquakes_empty`, `earthquakes_location_not_found`, and `earthquakes_service_unavailable`.
 
@@ -118,7 +120,7 @@ The Telegram webhook is exposed at:
 {WEBHOOK_URL}/telegram/webhook
 ```
 
-The webhook handler accepts a Telegram update, passes it to the relevant use case, and returns a JSON response with `ok: true`.
+The webhook handler accepts a Telegram update, passes it to the presentation command router, and returns a JSON response with `ok: true`.
 
 ## Configuration and Secrets
 

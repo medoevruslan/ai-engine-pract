@@ -14,7 +14,7 @@ System_Ext(geocoder, "Geocoder", "Resolves a city, country, or region name to co
 
 Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
   Component(webhookRouter, "Telegram Webhook Router", "Hono presentation component", "Receives the Telegram update and sends the rendered response")
-  Component(commandRouter, "Command Router", "Application component", "Recognizes /earthquakes and forwards the request to the earthquake use case")
+  Component(commandRouter, "Telegram Command Router", "Presentation component", "Parses Telegram commands and forwards an application input contract")
   Component(earthquakesUseCase, "Earthquakes Use Case", "Application component", "Validates the request, selects the search scope, and returns earthquake statuses and normalized data")
   Component(searchAreaResolver, "Search Area Resolver", "Application component", "Matches supported continents to bounding boxes or resolves a concrete location to coordinates")
   Component(geocoderClient, "Geocoder Client", "Adapter component", "Requests coordinates for a city, country, or region name")

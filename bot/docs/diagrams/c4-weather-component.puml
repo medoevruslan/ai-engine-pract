@@ -13,10 +13,10 @@ System_Ext(weatherApi, "WeatherAPI.com", "Provides current weather data")
 
 Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
   Component(webhookRouter, "Telegram Webhook Router", "Hono presentation component", "Receives the user's Telegram message and returns the bot response")
-  Component(commandRouter, "Command Router", "Application component", "Recognizes /weather and extracts the complete city name after the command")
+  Component(commandRouter, "Telegram Command Router", "Presentation component", "Parses /weather and forwards { city } to the application")
   Component(weatherUseCase, "Weather Use Case", "Application component", "Validates the city request, handles the weather result, and selects the user-facing outcome")
   Component(weatherApiClient, "Weather API Client", "Adapter component", "Requests current weather data from WeatherAPI.com")
-  Component(weatherResponseFormatter, "Weather Response Formatter", "Application component", "Formats city, local time, condition, temperature, feels-like temperature, wind, and humidity")
+  Component(weatherResponseFormatter, "Weather Response Formatter", "Presentation component", "Formats city, local time, condition, temperature, feels-like temperature, wind, and humidity")
 }
 
 Rel(user, telegram, "Sends /weather <city>")

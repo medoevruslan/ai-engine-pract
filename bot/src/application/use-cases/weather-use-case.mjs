@@ -1,64 +1,46 @@
 import { weatherApi } from "../../adapters/weather-api.mjs";
-
-const parseCity = (text) => {
-  const parts = text.trim().split(/\s+/);
-  const command = parts[0]?.toLowerCase().split("@")[0];
-
-  if (command !== "/weather") {
-    return null;
-  }
-
-  return parts.slice(1).join(" ").trim();
-};
+import { telegramResponsePresenter } from "../../presentation/telegram/telegram-response-presenter.mjs";
 
 export const weatherUseCase = {
-  canHandle(text) {
-    if (typeof text !== "string") {
-      return false;
-    }
-
-    const command = text.trim().split(/\s+/)[0]?.toLowerCase().split("@")[0];
-    return command === "/weather";
-  },
-
-  async execute(update) {
-    const message = update?.message;
-    const text = message?.text;
-
-    if (message?.chat?.id === undefined || typeof text !== "string") {
-      return null;
-    }
-
-    const city = parseCity(text);
-
-    if (!city) {
-      return { status: "weather_city_missing" };
+  async execute({ chatId, city }) {
+    const normalizedCity = typeof city === "string" ? city.trim() : "";
+    if (!normalizedCity) {
+      const result = { status: "weather_city_missing" };
+      await telegramResponsePresenter.present(chatId, result);
+      return result;
     }
 
     try {
-      const result = await weatherApi.current(city);
+      const weatherData = await weatherApi.current(normalizedCity);
 
-      return {
+      const result = {
         status: "weather_received",
         location: {
-          name: result.location.name,
-          country: result.location.country,
-          localtime: result.location.localtime,
+          name: weatherData.location.name,
+          country: weatherData.location.country,
+          localtime: weatherData.location.localtime,
         },
         current: {
-          condition: result.current.condition.text,
-          temperature: result.current.temp_c,
-          feelsLike: result.current.feelslike_c,
-          windKph: result.current.wind_kph,
-          humidity: result.current.humidity,
+          condition: weatherData.current.condition.text,
+          temperature: weatherData.current.temp_c,
+          feelsLike: weatherData.current.feelslike_c,
+          windKph: weatherData.current.wind_kph,
+          humidity: weatherData.current.humidity,
         },
       };
+
+      await telegramResponsePresenter.present(chatId, result);
+      return result;
     } catch (error) {
       if (error.code === 1006) {
-        return { status: "weather_city_not_found", city };
+        const result = { status: "weather_city_not_found", city: normalizedCity };
+        await telegramResponsePresenter.present(chatId, result);
+        return result;
       }
 
-      return { status: "weather_service_unavailable" };
+      const result = { status: "weather_service_unavailable" };
+      await telegramResponsePresenter.present(chatId, result);
+      return result;
     }
   },
 };

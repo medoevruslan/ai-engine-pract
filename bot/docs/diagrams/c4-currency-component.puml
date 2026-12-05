@@ -13,10 +13,10 @@ System_Ext(frankfurter, "Frankfurter", "Provides exchange rates")
 
 Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
   Component(webhookRouter, "Telegram Webhook Router", "Hono presentation component", "Receives the user's Telegram message and returns the bot response")
-  Component(commandRouter, "Command Router", "Application component", "Recognizes /convert and extracts the amount and two currency codes")
+  Component(commandRouter, "Telegram Command Router", "Presentation component", "Parses /convert and forwards { amount, from, to } to the application")
   Component(currencyUseCase, "Currency Conversion Use Case", "Application component", "Validates the conversion request, handles the rate result, and selects the user-facing outcome")
   Component(frankfurterClient, "Frankfurter Client", "Adapter component", "Requests the exchange rate from Frankfurter")
-  Component(currencyResponseFormatter, "Currency Response Formatter", "Application component", "Formats the converted amount, rate, date, and user-facing error messages")
+  Component(currencyResponseFormatter, "Currency Response Formatter", "Presentation component", "Formats the converted amount, rate, date, and user-facing error messages")
 }
 
 Rel(user, telegram, "Sends /convert <amount> <from> <to>")

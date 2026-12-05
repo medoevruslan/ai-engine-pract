@@ -1,24 +1,13 @@
+import { telegramResponsePresenter } from "../../presentation/telegram/telegram-response-presenter.mjs";
+
 export const startUseCase = {
-  canHandle(text) {
-    if (typeof text !== "string") {
-      return false;
-    }
-
-    const command = text.trim().split(/\s+/)[0]?.toLowerCase().split("@")[0];
-    return command === "/start";
-  },
-
-  async execute(update) {
-    const message = update?.message;
-    const name = message?.from?.first_name?.trim();
-
-    if (message?.chat?.id === undefined) {
-      return null;
-    }
-
-    return {
+  async execute({ chatId, name }) {
+    const result = {
       status: "greeting",
-      name: name || null,
+      name: typeof name === "string" ? name.trim() || null : null,
     };
+
+    await telegramResponsePresenter.present(chatId, result);
+    return result;
   },
 };
