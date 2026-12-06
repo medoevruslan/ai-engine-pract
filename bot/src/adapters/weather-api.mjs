@@ -1,8 +1,10 @@
+import { config } from "../config.mjs";
+
 const baseApi = "https://api.weatherapi.com/v1";
 
 export const weatherApi = {
   async current(city) {
-    const apiKey = process.env.WEATHER_API_KEY;
+    const apiKey = config.weatherApiKey;
 
     if (!apiKey) {
       const error = new Error("WEATHER_API_KEY is not configured");

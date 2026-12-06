@@ -1,5 +1,7 @@
+import { config } from "../config.mjs";
+
 export const telegramApiClient = {
-  token: process.env.TELEGRAM_TOKEN,
+  token: config.telegramToken,
   get baseApi() {
     return `https://api.telegram.org/bot${this.token}`;
   },
@@ -66,7 +68,7 @@ export const telegramApiClient = {
 
   async setHook(
     url,
-    { token = this.token, secretToken = process.env.TELEGRAM_WEBHOOK_SECRET },
+    { token = this.token, secretToken = config.telegramWebhookSecret } = {},
   ) {
     if (!token) {
       throw new Error("TELEGRAM_TOKEN is not configured");

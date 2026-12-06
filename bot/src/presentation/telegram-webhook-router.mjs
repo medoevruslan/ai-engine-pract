@@ -1,10 +1,11 @@
 import { Hono } from "hono";
+import { config } from "../config.mjs";
 import { telegramCommandRouter } from "./telegram/command-router.mjs";
 
 export const telegramWebhookRouter = new Hono();
 
 telegramWebhookRouter.post("/webhook", async (c) => {
-  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const expectedSecret = config.telegramWebhookSecret;
   const receivedSecret = c.req.header("X-Telegram-Bot-Api-Secret-Token");
 
   if (!expectedSecret || receivedSecret !== expectedSecret) {

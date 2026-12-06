@@ -124,7 +124,10 @@ The webhook handler accepts a Telegram update, passes it to the presentation com
 
 ## Configuration and Secrets
 
-- Runtime configuration is loaded from `src/index.mjs` using Node's `--env-file=.env.local` option.
+- Runtime environment variables are centralized in the `config` object exported by `src/config.mjs`.
+- Application code imports `config` and must not read `process.env` directly.
+- The application validates every config field before starting the HTTP server.
+- Runtime environment variables are loaded by Node using the `--env-file=.env.local` option from the package scripts.
 - Keep local secrets in `.env.local`.
 - Never commit Telegram tokens or other secrets.
 - Do not print tokens in logs or documentation.

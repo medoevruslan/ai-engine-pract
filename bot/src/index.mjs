@@ -1,14 +1,15 @@
 import { serve } from "@hono/node-server";
 import { telegramApiClient } from "./adapters/telegram-api-client.mjs";
+import { config } from "./config.mjs";
 import { httpApp } from "./presentation/http-app.mjs";
+import { validateConfig } from "./utils/validate-config.mjs";
 
-const port = Number(process.env.PORT ?? 3002);
+validateConfig(config);
+const webhookUrl = config.webhookUrl + "/telegram/webhook";
 
-const webhookUrl = process.env.WEBHOOK_URL + "/telegram/webhook";
-
-serve({ fetch: httpApp.fetch, port }, async () => {
+serve({ fetch: httpApp.fetch, port: config.port }, async () => {
   try {
-    console.log(`server started at ${port}`);
+    console.log(`server started at ${config.port}`);
     const result = await telegramApiClient.setHook(webhookUrl);
     console.log(`Telegram webhook set: ${webhookUrl}`);
     console.log(result);
