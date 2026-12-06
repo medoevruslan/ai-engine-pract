@@ -12,7 +12,7 @@ System_Ext(telegram, "Telegram", "Message delivery platform")
 System_Ext(frankfurter, "Frankfurter", "Provides exchange rates")
 
 System_Boundary(botSystem, "Telegram Bot") {
-  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives Telegram commands, routes them, and returns user-facing responses")
+  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives Telegram commands, executes currency conversion, presents the result, and sends the response")
 }
 
 Rel(user, telegram, "Sends /convert <amount> <from> <to>")

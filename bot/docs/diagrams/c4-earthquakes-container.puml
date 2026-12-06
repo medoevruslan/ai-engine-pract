@@ -13,7 +13,7 @@ System_Ext(usgs, "USGS Earthquake Catalog API", "Provides earthquake event data"
 System_Ext(geocoder, "Geocoder", "Resolves a city, country, or region name to coordinates")
 
 System_Boundary(botSystem, "Telegram Bot") {
-  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives the earthquake command, resolves the search area, retrieves recent events, and sends a user-facing list")
+  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives the earthquake command, resolves the search area, retrieves recent events, presents the result, and sends a user-facing list")
 }
 
 Rel(user, telegram, "Sends /earthquakes <place>")
