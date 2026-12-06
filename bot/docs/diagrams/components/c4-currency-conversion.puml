@@ -1,0 +1,52 @@
+@startuml c4-currency-conversion
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Currency Conversion — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests a currency conversion")
+System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and bot messages")
+System_Ext(frankfurter, "Frankfurter API", "Provides exchange rates")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Boundary(presentation, "Presentation Layer") {
+    Component(webhookRouter, "Telegram Webhook Router", "presentation/telegram-webhook-router.mjs", "Validates the webhook secret and delegates the update")
+    Component(commandRouter, "Telegram Command Router", "presentation/telegram/command-router.mjs", "Parses /convert into { chatId, amount, from, to }")
+    Component(responsePresenter, "Telegram Response Presenter", "presentation/telegram/telegram-response-presenter.mjs", "Renders the conversion result and sends it")
+    Component(messageRenderer, "Currency Message Formatter", "presentation/telegram/currency-messages.mjs", "Formats converted values and currency errors")
+  }
+
+  Boundary(application, "Application Layer") {
+    Component(currencyUseCase, "Currency Conversion Use Case", "application/use-cases/convert-currency-use-case.mjs", "Validates input, requests the rate, and builds the result status")
+  }
+
+  Boundary(adapters, "Adapters Layer") {
+    Component(frankfurterClient, "Frankfurter API Client", "adapters/frankfurter-api.mjs", "Requests and normalizes exchange-rate data")
+    Component(telegramClient, "Telegram API Client", "adapters/telegram-api-client.mjs", "Sends the rendered message")
+  }
+}
+
+Rel(user, telegram, "Sends /convert <amount> <from> <to>")
+Rel(telegram, webhookRouter, "Delivers the update")
+Rel(webhookRouter, commandRouter, "Delegates the update")
+Rel(commandRouter, currencyUseCase, "Executes with conversion input")
+Rel(currencyUseCase, frankfurterClient, "Requests the exchange rate")
+Rel(frankfurterClient, frankfurter, "Requests a rate", "HTTPS")
+Rel(frankfurter, frankfurterClient, "Returns rate or error")
+Rel_L(currencyUseCase, responsePresenter, "Calls present(chatId, result)")
+Rel(responsePresenter, messageRenderer, "Formats the result")
+Rel(responsePresenter, telegramClient, "Sends the formatted message")
+Rel(telegramClient, telegram, "sendMessage", "HTTPS")
+Rel(telegram, user, "Displays the response")
+
+Lay_R(responsePresenter, currencyUseCase)
+Lay_R(currencyUseCase, frankfurterClient)
+Lay_D(responsePresenter, messageRenderer)
+Lay_D(currencyUseCase, telegramClient)
+
+SHOW_LEGEND()
+
+@enduml

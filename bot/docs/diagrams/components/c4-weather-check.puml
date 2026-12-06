@@ -1,0 +1,52 @@
+@startuml c4-weather-check
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Weather Check — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests current weather for a city")
+System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and bot messages")
+System_Ext(weatherApi, "WeatherAPI.com", "Provides current weather data")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Boundary(presentation, "Presentation Layer") {
+    Component(webhookRouter, "Telegram Webhook Router", "presentation/telegram-webhook-router.mjs", "Validates the webhook secret and delegates the update")
+    Component(commandRouter, "Telegram Command Router", "presentation/telegram/command-router.mjs", "Parses /weather into { chatId, city }")
+    Component(responsePresenter, "Telegram Response Presenter", "presentation/telegram/telegram-response-presenter.mjs", "Renders the weather result and sends it")
+    Component(messageRenderer, "Weather Message Formatter", "presentation/telegram/weather-messages.mjs", "Formats current weather and weather errors")
+  }
+
+  Boundary(application, "Application Layer") {
+    Component(weatherUseCase, "Weather Use Case", "application/use-cases/weather-use-case.mjs", "Validates the city, requests weather, and builds the result status")
+  }
+
+  Boundary(adapters, "Adapters Layer") {
+    Component(weatherClient, "Weather API Client", "adapters/weather-api.mjs", "Requests and normalizes current weather data")
+    Component(telegramClient, "Telegram API Client", "adapters/telegram-api-client.mjs", "Sends the rendered message")
+  }
+}
+
+Rel(user, telegram, "Sends /weather <city>")
+Rel(telegram, webhookRouter, "Delivers the update")
+Rel(webhookRouter, commandRouter, "Delegates the update")
+Rel(commandRouter, weatherUseCase, "Executes with city input")
+Rel(weatherUseCase, weatherClient, "Requests current weather")
+Rel(weatherClient, weatherApi, "Calls current-weather operation", "HTTPS")
+Rel(weatherApi, weatherClient, "Returns weather data or error")
+Rel_L(weatherUseCase, responsePresenter, "Calls present(chatId, result)")
+Rel(responsePresenter, messageRenderer, "Formats the result")
+Rel(responsePresenter, telegramClient, "Sends the formatted message")
+Rel(telegramClient, telegram, "sendMessage", "HTTPS")
+Rel(telegram, user, "Displays the response")
+
+Lay_R(responsePresenter, weatherUseCase)
+Lay_R(weatherUseCase, weatherClient)
+Lay_D(responsePresenter, messageRenderer)
+Lay_D(weatherUseCase, telegramClient)
+
+SHOW_LEGEND()
+
+@enduml

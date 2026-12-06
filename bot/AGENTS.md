@@ -68,6 +68,8 @@ Contains PlantUML architecture diagrams. C4 diagrams use the following naming:
 
 Use `!pragma layout smetana` so the diagrams do not require a local Graphviz installation.
 
+Component diagrams are organized under `docs/diagrams/components/` by use case or shared scenario. Each diagram should show only the components involved in that scenario and group them into Presentation, Application, and Adapters layers.
+
 ### `src/index.mjs`
 
 Is the application entry point. It contains:

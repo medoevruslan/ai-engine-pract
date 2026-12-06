@@ -1,0 +1,59 @@
+@startuml c4-earthquake-search
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Earthquake Search — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests recent earthquakes for a region")
+System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and bot messages")
+System_Ext(geocoder, "Geocoder", "Resolves a location to coordinates")
+System_Ext(usgs, "USGS Earthquake Catalog API", "Provides recent earthquake events")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Boundary(presentation, "Presentation Layer") {
+    Component(webhookRouter, "Telegram Webhook Router", "presentation/telegram-webhook-router.mjs", "Validates the webhook secret and delegates the update")
+    Component(commandRouter, "Telegram Command Router", "presentation/telegram/command-router.mjs", "Parses /earthquakes into { chatId, query }")
+    Component(responsePresenter, "Telegram Response Presenter", "presentation/telegram/telegram-response-presenter.mjs", "Renders the earthquake result and sends it")
+    Component(messageRenderer, "Earthquake Message Formatter", "presentation/telegram/earthquake-messages.mjs", "Formats events, empty results, and errors")
+  }
+
+  Boundary(application, "Application Layer") {
+    Component(earthquakesUseCase, "Earthquakes Use Case", "application/use-cases/earthquakes-use-case.mjs", "Validates the query, retrieves events, and builds the result status")
+    Component(searchAreaResolver, "Search Area Resolver", "application/earthquake-search-area.mjs", "Matches supported continents or resolves a concrete location")
+  }
+
+  Boundary(adapters, "Adapters Layer") {
+    Component(geocoderClient, "Geocoder API Client", "adapters/geocoder-api.mjs", "Requests and normalizes location coordinates")
+    Component(usgsClient, "USGS Earthquake Client", "adapters/usgs-earthquake-api.mjs", "Requests recent events for a search area")
+    Component(telegramClient, "Telegram API Client", "adapters/telegram-api-client.mjs", "Sends the rendered message")
+  }
+}
+
+Rel(user, telegram, "Sends /earthquakes <place>")
+Rel(telegram, webhookRouter, "Delivers the update")
+Rel(webhookRouter, commandRouter, "Delegates the update")
+Rel(commandRouter, earthquakesUseCase, "Executes with query input")
+Rel(earthquakesUseCase, searchAreaResolver, "Resolves the search area")
+Rel(searchAreaResolver, geocoderClient, "Geocodes non-continent queries")
+Rel(geocoderClient, geocoder, "Requests coordinates", "HTTPS")
+Rel(geocoder, geocoderClient, "Returns coordinates or not-found")
+Rel(earthquakesUseCase, usgsClient, "Requests recent events")
+Rel(usgsClient, usgs, "Queries events with time and area filters", "HTTPS")
+Rel(usgs, usgsClient, "Returns events or error")
+Rel_L(earthquakesUseCase, responsePresenter, "Calls present(chatId, result)")
+Rel(responsePresenter, messageRenderer, "Formats the result")
+Rel(responsePresenter, telegramClient, "Sends the formatted message")
+Rel(telegramClient, telegram, "sendMessage", "HTTPS")
+Rel(telegram, user, "Displays the response")
+
+Lay_R(responsePresenter, earthquakesUseCase)
+Lay_R(earthquakesUseCase, usgsClient)
+Lay_D(responsePresenter, messageRenderer)
+Lay_D(earthquakesUseCase, telegramClient)
+
+SHOW_LEGEND()
+
+@enduml

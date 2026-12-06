@@ -1,0 +1,49 @@
+@startuml c4-start-help
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Start and Help — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Sends /start or an unknown command")
+System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and bot messages")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Boundary(presentation, "Presentation Layer") {
+    Component(webhookRouter, "Telegram Webhook Router", "presentation/telegram-webhook-router.mjs", "Validates the webhook secret and delegates the update")
+    Component(commandRouter, "Telegram Command Router", "presentation/telegram/command-router.mjs", "Routes /start and unknown commands")
+    Component(responsePresenter, "Telegram Response Presenter", "presentation/telegram/telegram-response-presenter.mjs", "Renders the greeting or help text and sends it")
+    Component(messageRenderer, "Telegram Message Renderer", "presentation/telegram/messages.mjs", "Formats greeting and default help responses")
+  }
+
+  Boundary(application, "Application Layer") {
+    Component(startUseCase, "Start Use Case", "application/use-cases/start-use-case.mjs", "Builds the greeting result")
+    Component(defaultUseCase, "Default Message Use Case", "application/use-cases/default-message-use-case.mjs", "Builds the default help result")
+  }
+
+  Boundary(adapters, "Adapters Layer") {
+    Component(telegramClient, "Telegram API Client", "adapters/telegram-api-client.mjs", "Sends the rendered message")
+  }
+}
+
+Rel(user, telegram, "Sends /start or an unknown command")
+Rel(telegram, webhookRouter, "Delivers the update")
+Rel(webhookRouter, commandRouter, "Delegates the update")
+Rel(commandRouter, startUseCase, "Executes /start")
+Rel(commandRouter, defaultUseCase, "Executes the default scenario")
+Rel_L(startUseCase, responsePresenter, "Calls present(chatId, result)")
+Rel_L(defaultUseCase, responsePresenter, "Calls present(chatId, result)")
+Rel(responsePresenter, messageRenderer, "Formats the result")
+Rel(responsePresenter, telegramClient, "Sends the formatted message")
+Rel(telegramClient, telegram, "sendMessage", "HTTPS")
+Rel(telegram, user, "Displays the response")
+
+Lay_R(responsePresenter, startUseCase)
+Lay_R(responsePresenter, defaultUseCase)
+Lay_D(responsePresenter, messageRenderer)
+
+SHOW_LEGEND()
+
+@enduml
