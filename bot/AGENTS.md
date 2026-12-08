@@ -22,7 +22,9 @@ Application source code belongs under `src/`. Documentation and architecture dia
 
 ### `src/adapters`
 
-Contains adapters for external services and APIs. For example, `telegram-bot-api.mjs` is responsible for Telegram Bot API calls.
+Contains adapters for external services and APIs. For example, `telegram-api-client.mjs`, `frankfurter-api.mjs`, and `weather-api.mjs` are responsible for Telegram, currency-rate, and weather API calls.
+
+Earthquake integrations are split into `geocoder-api.mjs` for resolving a concrete location and `usgs-earthquake-api.mjs` for retrieving and normalizing recent USGS events. External API response shapes must not leak into the application or presentation layers.
 
 ### `src/application`
 
@@ -40,6 +42,12 @@ export const someUseCase = {
 
 Application use cases return statuses and data. They do not format Telegram text and do not send messages through Telegram adapters.
 
+Command-specific use cases are stored in `src/application/use-cases/`. Telegram command parsing and routing are kept in `src/presentation/telegram/command-router.mjs`.
+
+Presentation adapters must translate external payloads into application input contracts before invoking a use case. Application use cases must not receive Telegram updates, inspect `message`, `chat`, or `from`, or parse Telegram command text. For example, currency conversion receives `{ amount, from, to }`, weather receives `{ city }`, and earthquake search receives `{ query }`.
+
+The earthquake flow uses `earthquakes-use-case.mjs` and `earthquake-search-area.mjs`. Supported continents are resolved locally; other queries are geocoded and searched within a 100 km radius. The use case returns statuses such as `earthquakes_found`, `earthquakes_empty`, `earthquakes_location_not_found`, and `earthquakes_service_unavailable`.
+
 ### `src/presentation`
 
 Contains the HTTP layer and Hono routes.
@@ -47,9 +55,9 @@ Contains the HTTP layer and Hono routes.
 - `http-app.mjs` creates the main Hono application instance.
 - Routers for specific integrations are kept in separate files.
 - Telegram webhook routes are defined in `telegram-webhook-router.mjs`.
-- Telegram response texts and formatting are kept in `telegram/messages.mjs`.
+- Telegram response texts and formatting are kept in `telegram/messages.mjs` and feature-specific message modules such as `telegram/earthquake-messages.mjs`.
 
-The presentation layer sends the final message through `telegram-bot-api.mjs` after receiving an application result.
+The presentation layer sends the final message through `telegram-api-client.mjs` after receiving an application result.
 
 ### `docs/diagrams`
 
@@ -59,6 +67,8 @@ Contains PlantUML architecture diagrams. C4 diagrams use the following naming:
 - `c4-component.puml` — C4 level 3, component diagram.
 
 Use `!pragma layout smetana` so the diagrams do not require a local Graphviz installation.
+
+Component diagrams are organized under `docs/diagrams/components/` by use case or shared scenario. Each diagram should show only the components involved in that scenario and group them into Presentation, Application, and Adapters layers.
 
 ### `src/index.mjs`
 
@@ -112,11 +122,14 @@ The Telegram webhook is exposed at:
 {WEBHOOK_URL}/telegram/webhook
 ```
 
-The webhook handler accepts a Telegram update, passes it to the relevant use case, and returns a JSON response with `ok: true`.
+The webhook handler accepts a Telegram update, passes it to the presentation command router, and returns a JSON response with `ok: true`.
 
 ## Configuration and Secrets
 
-- Runtime configuration is loaded from `src/index.mjs` using Node's `--env-file=.env.local` option.
+- Runtime environment variables are centralized in the `config` object exported by `src/config.mjs`.
+- Application code imports `config` and must not read `process.env` directly.
+- The application validates every config field before starting the HTTP server.
+- Runtime environment variables are loaded by Node using the `--env-file=.env.local` option from the package scripts.
 - Keep local secrets in `.env.local`.
 - Never commit Telegram tokens or other secrets.
 - Do not print tokens in logs or documentation.

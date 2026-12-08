@@ -3,7 +3,7 @@
 !include <C4/C4_Container>
 !pragma layout smetana
 
-title Bot API Client - C2 Container Diagram
+title Telegram Bot - C2 Container Diagram
 
 LAYOUT_WITH_LEGEND()
 
@@ -12,13 +12,13 @@ Person(user, "Telegram User", "Sends messages to the bot")
 System_Ext(telegram, "Telegram", "Telegram client and Bot API platform")
 
 System_Boundary(botSystem, "Bot API Client") {
-  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives Telegram webhook updates, executes the echo use case, and sends replies through the Telegram Bot API")
+  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives Telegram webhook updates, routes commands to use cases, formats results, and sends responses through the Telegram Bot API")
 }
 
 Rel(user, telegram, "Sends a message")
 Rel(telegram, botApplication, "POST /telegram/webhook\nTelegram update", "HTTPS")
 Rel(botApplication, telegram, "Calls sendMessage and setWebhook", "HTTPS / Telegram Bot API")
-Rel(telegram, user, "Delivers the bot's echo reply")
+Rel(telegram, user, "Delivers the bot response")
 
 SHOW_LEGEND()
 

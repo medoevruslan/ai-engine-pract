@@ -1,9 +1,10 @@
-export const defaultMessageUseCase = {
-  async execute(update) {
-    if (update?.message?.chat?.id === undefined) {
-      return null;
-    }
+import { telegramResponsePresenter } from "../../presentation/telegram/telegram-response-presenter.mjs";
 
-    return { status: "default_help" };
+export const defaultMessageUseCase = {
+  async execute({ chatId }) {
+    const result = { status: "default_help" };
+
+    await telegramResponsePresenter.present(chatId, result);
+    return result;
   },
 };

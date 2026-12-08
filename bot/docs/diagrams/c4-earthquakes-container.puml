@@ -1,0 +1,30 @@
+@startuml c4-earthquakes-container
+
+!include <C4/C4_Container>
+!pragma layout smetana
+
+title Telegram Bot — Earthquakes — C4 Level 2 Container Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Requests recent earthquakes for a continent or location")
+System_Ext(telegram, "Telegram", "Message delivery platform")
+System_Ext(usgs, "USGS Earthquake Catalog API", "Provides earthquake event data")
+System_Ext(geocoder, "Geocoder", "Resolves a city, country, or region name to coordinates")
+
+System_Boundary(botSystem, "Telegram Bot") {
+  Container(botApplication, "Bot Application", "Node.js, Hono", "Receives the earthquake command, resolves the search area, retrieves recent events, presents the result, and sends a user-facing list")
+}
+
+Rel(user, telegram, "Sends /earthquakes <place>")
+Rel(telegram, botApplication, "Delivers the command")
+Rel(botApplication, geocoder, "Resolves a concrete location")
+Rel(geocoder, botApplication, "Returns coordinates or not-found")
+Rel(botApplication, usgs, "Queries recent earthquake events")
+Rel(usgs, botApplication, "Returns events or an error")
+Rel(botApplication, telegram, "Sends places, magnitudes, dates, or an error")
+Rel(telegram, user, "Displays the response")
+
+SHOW_LEGEND()
+
+@enduml

@@ -1,0 +1,44 @@
+@startuml c4-telegram-pipeline
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Shared Telegram Pipeline — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Sends a command to the bot")
+System_Ext(telegram, "Telegram Bot API", "Delivers webhook updates and bot messages")
+
+Container_Boundary(botApplication, "Bot Application\n(Node.js + Hono)") {
+  Boundary(presentation, "Presentation Layer") {
+    Component(bootstrap, "Application Bootstrap", "src/index.mjs", "Starts the HTTP server and registers the Telegram webhook")
+    Component(httpApp, "HTTP App", "presentation/http-app.mjs", "Creates the Hono app and mounts the Telegram route")
+    Component(webhookRouter, "Telegram Webhook Router", "presentation/telegram-webhook-router.mjs", "Validates the webhook secret and delegates the update")
+    Component(commandRouter, "Telegram Command Router", "presentation/telegram/command-router.mjs", "Extracts chatId and command arguments, then selects a use case")
+    Component(responsePresenter, "Telegram Response Presenter", "presentation/telegram/telegram-response-presenter.mjs", "Renders a use-case result and sends the Telegram message")
+  }
+
+  Boundary(application, "Application Layer") {
+    Component(useCases, "Use Cases", "application/use-cases/*.mjs", "Executes the selected business scenario")
+  }
+
+  Boundary(adapters, "Adapters Layer") {
+    Component(telegramClient, "Telegram API Client", "adapters/telegram-api-client.mjs", "Calls setWebhook and sendMessage")
+  }
+}
+
+Rel(user, telegram, "Sends a command")
+Rel(telegram, webhookRouter, "POST /telegram/webhook\nTelegram update", "HTTPS")
+Rel(bootstrap, httpApp, "Starts server with httpApp.fetch")
+Rel(httpApp, webhookRouter, "Mounts /telegram")
+Rel(webhookRouter, commandRouter, "Delegates the update")
+Rel(commandRouter, useCases, "Executes a use case")
+Rel(useCases, responsePresenter, "Presents the result for chatId")
+Rel(responsePresenter, telegramClient, "Sends the rendered message")
+Rel(telegramClient, telegram, "sendMessage / setWebhook", "HTTPS")
+Rel(telegram, user, "Delivers the bot response")
+
+SHOW_LEGEND()
+
+@enduml
