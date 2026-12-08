@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ask-me-bot
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: bot
+    buildCommand: pnpm install --frozen-lockfile
+    startCommand: pnpm start
+    healthCheckPath: /info
+    envVars:
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
