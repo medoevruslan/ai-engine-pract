@@ -1,0 +1,39 @@
+@startuml c4-deployment-render
+
+!include <C4/C4_Container>
+!pragma layout smetana
+
+title Telegram Bot — Render.com Deployment Flow — C4 Level 2 Container Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(developer, "Developer", "Pushes changes to the deployment branch")
+System_Ext(github, "GitHub Repository", "Stores the bot source code and bot/render.yaml")
+System_Ext(telegram, "Telegram Bot API", "Receives the webhook registration and bot messages")
+
+System_Boundary(render, "Render.com") {
+  Container(blueprint, "Render Blueprint", "bot/render.yaml", "Defines the Node.js web service, rootDir, build commands, health check, secrets, and build filters")
+  Container(build, "Build Environment", "pnpm + Node.js", "Checks build filters, installs dependencies with pnpm install --frozen-lockfile, and prepares the service")
+  Container(webService, "Bot Web Service", "Node.js + Hono", "Runs pnpm start, exposes /info and POST /telegram/webhook, and registers the Telegram webhook")
+}
+
+Rel(developer, github, "Pushes commit to feat/create-base-telegram-bot-api or main", "Git")
+Rel(github, blueprint, "Render reads bot/render.yaml")
+Rel(blueprint, build, "Applies rootDir: bot and buildFilter")
+Rel(build, webService, "Deploys the built web service")
+Rel(webService, telegram, "setWebhook / sendMessage", "HTTPS")
+Rel(telegram, webService, "POST /telegram/webhook", "HTTPS")
+
+note right of blueprint
+  Automatic deploys trigger for changes under:
+  - bot/src/**
+  - bot/package.json
+  - bot/pnpm-lock.yaml
+
+  Documentation changes under bot/docs/**
+  and Markdown files are ignored.
+end note
+
+SHOW_LEGEND()
+
+@enduml

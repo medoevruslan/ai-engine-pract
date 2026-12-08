@@ -1,0 +1,35 @@
+@startuml c4-deployment-local
+
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title Telegram Bot — Local Deployment via Cloudflare Tunnel — C4 Level 3 Component Diagram
+
+LAYOUT_WITH_LEGEND()
+
+Person(developer, "Developer", "Runs and verifies the bot locally")
+System_Ext(telegram, "Telegram Bot API", "Sends webhook updates and receives bot messages")
+System_Ext(cloudflare, "Cloudflare Edge", "Publishes the tunnel hostname and forwards HTTPS traffic")
+
+Container_Boundary(localEnvironment, "Local Development Environment") {
+  Boundary(botRuntime, "Local Bot Runtime") {
+    Component(botProcess, "Bot Application", "Node.js + Hono", "Runs the bot locally and listens on a local HTTP port")
+    Component(webhookRegistration, "Webhook Registration", "src/index.mjs + Telegram API Client", "Registers WEBHOOK_URL/telegram/webhook with Telegram on startup")
+    Component(tunnelClient, "Cloudflare Tunnel Client", "cloudflared", "Creates an outbound tunnel from the public hostname to the local HTTP port")
+  }
+}
+
+Rel(developer, botProcess, "Starts and monitors the local bot")
+Rel(developer, tunnelClient, "Starts and monitors the tunnel")
+Rel(botProcess, tunnelClient, "Exposes local HTTP port")
+Rel(botProcess, webhookRegistration, "Initializes webhook setup")
+Rel(webhookRegistration, telegram, "setWebhook: WEBHOOK_URL/telegram/webhook", "HTTPS")
+Rel(tunnelClient, cloudflare, "Maintains outbound tunnel", "HTTPS")
+Rel(telegram, cloudflare, "POST WEBHOOK_URL/telegram/webhook", "HTTPS")
+Rel(cloudflare, tunnelClient, "Routes public request through tunnel", "Cloudflare Tunnel")
+Rel(tunnelClient, botProcess, "Forwards request to localhost", "HTTP")
+Rel(botProcess, telegram, "sendMessage", "HTTPS")
+
+SHOW_LEGEND()
+
+@enduml
