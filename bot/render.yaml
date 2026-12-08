@@ -8,6 +8,10 @@ services:
     buildCommand: pnpm install --frozen-lockfile
     startCommand: pnpm start
     healthCheckPath: /info
+    buildFilter:
+      ignoredPaths:
+        - bot/docs/**
+        - bot/**/*.md
     envVars:
       - key: TELEGRAM_TOKEN
         sync: false
