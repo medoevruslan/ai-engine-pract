@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env.local src/index.mjs",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/index.mjs",
     "dev:watch": "node --env-file-if-exists=.env.local --watch src/index.mjs"
   },
   "keywords": [],
