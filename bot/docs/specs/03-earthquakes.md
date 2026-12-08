@@ -179,7 +179,7 @@ format=geojson
 | `format` | `geojson` |
 | `starttime` | текущее время минус 7 дней |
 | `endtime` | текущее время |
-| `orderby` | `time` |
+| `orderby` | `time` | `magnitude` |
 | `limit` | `5` |
 | `eventtype` | `earthquake` |
 
